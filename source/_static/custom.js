@@ -1,41 +1,49 @@
 // Preserve QR codes that point to the former combined-kit documentation.
 (function redirectLegacyQrCode() {
-    const targetPage = 'https://wiki.hiwonder.com/projects/DaDablock/en/ultimate-kit/'
-        + 'docs/3_Advanced_Kit_Creative_Builds.html#';
+    const legacyBase = '/projects/DaDablock/en/latest/';
+    const targetBase = 'https://wiki.hiwonder.com/projects/DaDablock/en/ultimate-kit';
+    if (window.location.hostname !== 'docs.hiwonder.com') {
+        return;
+    }
+
+    let pathname;
+    try {
+        pathname = decodeURIComponent(window.location.pathname);
+    } catch (error) {
+        return;
+    }
+    if (!pathname.startsWith(legacyBase)) {
+        return;
+    }
+
+    const relativePath = pathname.slice(legacyBase.length);
+    if ((relativePath === '' || relativePath === 'index.html')
+        && window.location.hash === '#dadablock') {
+        window.location.replace(targetBase);
+        return;
+    }
+
     const oldAnchors = [
         'assembly-guide', 'id4', 'id11', 'id18',
         'id25', 'id32', 'id39', 'id46',
         'id53', 'id60', 'id67', 'id74',
     ];
-    const routes = {
-        '4. Standard Kit Creative Builds.html': [
-            'assembly-guide', 'id4', 'id10', 'id16',
-            'id22', 'id28', 'id34', 'id40',
-            'id46', 'id52', 'id58', 'id64',
-        ],
-        '5. Advanced Kit Creative Builds.html': [
-            'id70', 'id75', 'id81', 'id87',
-            'id93', 'id99', 'id105', 'id111',
-            'id117', 'id123', 'id129', 'id135',
-        ],
-        '6. Ultimate Kit Creative Builds.html': [
-            'id141', 'id147', 'id153', 'id159',
-            'id165', 'id171', 'id177', 'id183',
-            'id189', 'id195', 'id201', 'id207',
-        ],
-    };
-
-    let filename;
-    try {
-        filename = decodeURIComponent(window.location.pathname.split('/').pop());
-    } catch (error) {
-        return;
-    }
-
-    const targets = routes[filename];
+    const routes = new Map([
+        ['docs/4. Standard Kit Creative Builds.html', {
+            page: '4_Standard_Kit_Creative_Builds.html', chapter: 4,
+        }],
+        ['docs/5. Advanced Kit Creative Builds.html', {
+            page: '5_Advanced_Kit_Creative_Builds.html', chapter: 5,
+        }],
+        ['docs/6. Ultimate Kit Creative Builds.html', {
+            page: '6_Ultimate_Kit_Creative_Builds.html', chapter: 6,
+        }],
+    ]);
+    const route = routes.get(relativePath);
     const anchorIndex = oldAnchors.indexOf(window.location.hash.slice(1));
-    if (targets && anchorIndex !== -1) {
-        window.location.replace(targetPage + targets[anchorIndex]);
+    if (route && anchorIndex !== -1) {
+        const targetAnchor = `_${route.chapter}-${anchorIndex + 1}-4-assembly-guide`;
+        window.location.replace(`${targetBase}/docs/${route.page}#${targetAnchor}`);
     }
 }());
 
